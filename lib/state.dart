@@ -74,6 +74,8 @@ class AppState {
   /// tüm harcamaları temizler; kilitli fonların (Özgürlük) birikmiş tutarını korur.
   Future<void> startNewMonth() async {
     _expenses.clear();
+    _income = 0;
+    await preferences.setDouble('income', 0);
     for (var i = 0; i < _categories.length; i++) {
       final category = _categories[i];
       if (category.isLocked) {

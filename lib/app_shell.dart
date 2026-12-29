@@ -166,7 +166,7 @@ class _BudgetTabState extends State<BudgetTab> {
   void initState() {
     super.initState();
     _income = widget.state.income;
-    _incomeController.text = formatAmount(_income, 0);
+    _incomeController.clear();
   }
 
   @override
@@ -178,10 +178,10 @@ class _BudgetTabState extends State<BudgetTab> {
     super.dispose();
   }
 
-  TextEditingController _transferControllerFor(String name, double value) {
+  TextEditingController _transferControllerFor(String name) {
     final existing = _transferControllers[name];
     if (existing != null) return existing;
-    final controller = TextEditingController(text: formatAmount(value, 2));
+    final controller = TextEditingController();
     _transferControllers[name] = controller;
     return controller;
   }
@@ -197,6 +197,11 @@ class _BudgetTabState extends State<BudgetTab> {
     final value = parseAmount(_incomeController.text);
     if (value == null || value < 0) return;
     await widget.state.setIncome(value);
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _income = value;
+      _incomeController.clear();
+    });
     widget.onChanged();
   }
 
@@ -221,6 +226,10 @@ class _BudgetTabState extends State<BudgetTab> {
     );
     if (confirmed != true) return;
     await widget.state.startNewMonth();
+    setState(() {
+      _income = 0;
+      _incomeController.clear();
+    });
     widget.onChanged();
   }
 
@@ -275,6 +284,11 @@ class _BudgetTabState extends State<BudgetTab> {
       const SizedBox(height: 20),
       Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(I18n.t('Aylık gelir', 'Monthly income', 'Monatliches Einkommen', 'Ingresos mensuales', 'Revenus mensuels', 'Rendimento mensal'), style: Theme.of(context).textTheme.titleMedium),
+        if (_income > 0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text('${I18n.t('Mevcut Gelir', 'Current income', 'Aktuelles Einkommen', 'Ingreso actual', 'Revenu actuel', 'Rendimento atual')}: ${I18n.amt(_income, 0)}', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w600)),
+          ),
         Row(children: [
           Expanded(child: TextField(controller: _incomeController, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: const [AmountInputFormatter()], obscureText: I18n.privacy, textInputAction: TextInputAction.done, decoration: InputDecoration(labelText: I18n.currency))),
           const SizedBox(width: 12),
@@ -305,9 +319,8 @@ class _BudgetTabState extends State<BudgetTab> {
         final category = entry.value;
         final categorySpent = state.spentByCategory(category.name);
         final progress = category.amount == 0 ? 0.0 : (categorySpent / category.amount).clamp(0.0, 1.0);
-        final suggested = state.transferAmountFor(category.name, category.amount);
-        final controller = _transferControllerFor(category.name, suggested);
-        final entered = parseAmount(controller.text) ?? suggested;
+        final controller = _transferControllerFor(category.name);
+        final entered = parseAmount(controller.text) ?? 0;
         final remainingTransfer = category.amount - entered;
         final transferred = state.isTransferred(category.name);
         return Card(child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -335,19 +348,33 @@ class _BudgetTabState extends State<BudgetTab> {
               Text(I18n.t('Aktarıldı', 'Transferred', 'Überwiesen', 'Transferido', 'Viré', 'Transferido'), style: Theme.of(context).textTheme.bodySmall),
             ]),
           ]),
-          TextField(
-            controller: controller,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: const [AmountInputFormatter()],
-            obscureText: I18n.privacy,
-            textInputAction: TextInputAction.done,
-            decoration: InputDecoration(labelText: I18n.t('Aktarım tutarı (${I18n.currency})', 'Transfer amount (${I18n.currency})', 'Überweisungsbetrag (${I18n.currency})', 'Importe de transferencia (${I18n.currency})', 'Montant du virement (${I18n.currency})', 'Montante da transferência (${I18n.currency})'), isDense: true),
-            onChanged: (value) {
-              final parsed = parseAmount(value);
-              if (parsed != null) state.setTransferAmount(category.name, parsed);
-              setState(() {});
-            },
-          ),
+          Row(children: [
+            Expanded(
+              child: TextField(
+                controller: controller,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: const [AmountInputFormatter()],
+                obscureText: I18n.privacy,
+                textInputAction: TextInputAction.done,
+                decoration: InputDecoration(labelText: I18n.t('Aktarım tutarı (${I18n.currency})', 'Transfer amount (${I18n.currency})', 'Überweisungsbetrag (${I18n.currency})', 'Importe de transferencia (${I18n.currency})', 'Montant du virement (${I18n.currency})', 'Montante da transferência (${I18n.currency})'), hintText: '0,00', isDense: true),
+                onChanged: (value) {
+                  final parsed = parseAmount(value);
+                  if (parsed != null) state.setTransferAmount(category.name, parsed);
+                  setState(() {});
+                },
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                final fill = remainingTransfer > 0 ? remainingTransfer : 0.0;
+                controller.text = formatAmount(fill, 2);
+                state.setTransferAmount(category.name, fill);
+                setState(() {});
+              },
+              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8), minimumSize: const Size(0, 32), textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+              child: Text(I18n.t('Tamamı', 'All', 'Alles', 'Todo', 'Tout', 'Tudo')),
+            ),
+          ]),
           if (remainingTransfer > 0.009)
             Padding(padding: const EdgeInsets.only(top: 4), child: Text('${I18n.t('Kalan aktarılacak', 'Remaining to transfer', 'Noch zu überweisen', 'Pendiente de transferir', 'Reste à virer', 'Por transferir')}: ${I18n.amt(remainingTransfer)}', style: TextStyle(color: Colors.orange.shade800, fontSize: 12, fontWeight: FontWeight.w600))),
         ])));

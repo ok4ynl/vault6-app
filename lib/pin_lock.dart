@@ -76,6 +76,7 @@ Future<String?> _pinSetupDialog(BuildContext context) async {
   final pinController = TextEditingController();
   final confirmController = TextEditingController();
   String? error;
+  var obscureText = true;
   final result = await showDialog<String>(
     context: context,
     builder: (dialogContext) => StatefulBuilder(
@@ -86,18 +87,32 @@ Future<String?> _pinSetupDialog(BuildContext context) async {
             controller: pinController,
             keyboardType: TextInputType.number,
             maxLength: 6,
-            obscureText: true,
+            obscureText: obscureText,
             textInputAction: TextInputAction.done,
-            decoration: InputDecoration(labelText: I18n.t('Yeni şifre', 'New PIN', 'Neue PIN', 'PIN nuevo', 'Nouveau code PIN', 'Novo PIN'), counterText: ''),
+            decoration: InputDecoration(
+              labelText: I18n.t('Yeni şifre', 'New PIN', 'Neue PIN', 'PIN nuevo', 'Nouveau code PIN', 'Novo PIN'),
+              counterText: '',
+              suffixIcon: IconButton(
+                icon: Icon(obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 18),
+                onPressed: () => setDialogState(() => obscureText = !obscureText),
+              ),
+            ),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: confirmController,
             keyboardType: TextInputType.number,
             maxLength: 6,
-            obscureText: true,
+            obscureText: obscureText,
             textInputAction: TextInputAction.done,
-            decoration: InputDecoration(labelText: I18n.t('Şifre tekrar', 'Confirm PIN', 'PIN wiederholen', 'Confirmar PIN', 'Confirmer le code PIN', 'Confirmar PIN'), counterText: ''),
+            decoration: InputDecoration(
+              labelText: I18n.t('Şifre tekrar', 'Confirm PIN', 'PIN wiederholen', 'Confirmar PIN', 'Confirmer le code PIN', 'Confirmar PIN'),
+              counterText: '',
+              suffixIcon: IconButton(
+                icon: Icon(obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 18),
+                onPressed: () => setDialogState(() => obscureText = !obscureText),
+              ),
+            ),
           ),
           if (error != null)
             Padding(padding: const EdgeInsets.only(top: 6), child: Text(error!, style: const TextStyle(color: Colors.red, fontSize: 11))),
