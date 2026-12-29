@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_shell.dart';
 import 'i18n.dart';
+import 'pin_lock.dart';
 import 'state.dart';
 import 'sync_service.dart';
 import 'watch_page.dart';
@@ -31,8 +32,30 @@ class BudgetApp extends StatefulWidget {
   State<BudgetApp> createState() => _BudgetAppState();
 }
 
-class _BudgetAppState extends State<BudgetApp> {
+class _BudgetAppState extends State<BudgetApp> with WidgetsBindingObserver {
   ThemeMode _themeMode = ThemeMode.light;
+  bool _locked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _locked = hasAppPin(widget.state.preferences);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Arka plandan geri dönüldüğünde PIN varsa yeniden kilitle.
+    if (state == AppLifecycleState.resumed && hasAppPin(widget.state.preferences)) {
+      setState(() => _locked = true);
+    }
+  }
 
   void _toggleTheme() {
     setState(() => _themeMode = _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark);
@@ -60,6 +83,26 @@ class _BudgetAppState extends State<BudgetApp> {
     );
   }
 
+  Widget _buildHome() {
+    return GestureDetector(
+      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+      child: Builder(
+        builder: (context) {
+          final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
+          return Column(children: [
+            Expanded(
+              child: StreamBuilder<void>(
+                stream: FirestoreSync.instance.changes,
+                builder: (context, _) => _Root(state: widget.state, isDark: _themeMode == ThemeMode.dark, onToggleTheme: _toggleTheme),
+              ),
+            ),
+            if (keyboardOpen) const _KeyboardDoneBar(),
+          ]);
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -68,9 +111,30 @@ class _BudgetAppState extends State<BudgetApp> {
       theme: _buildTheme(Brightness.light),
       darkTheme: _buildTheme(Brightness.dark),
       themeMode: _themeMode,
-      home: StreamBuilder<void>(
-        stream: FirestoreSync.instance.changes,
-        builder: (context, _) => _Root(state: widget.state, isDark: _themeMode == ThemeMode.dark, onToggleTheme: _toggleTheme),
+      home: _locked
+          ? PinLockScreen(prefs: widget.state.preferences, onUnlocked: () => setState(() => _locked = false))
+          : _buildHome(),
+    );
+  }
+}
+
+/// iOS'ta sayısal klavye açıkken klavyenin hemen üstünde görünen 'Bitti' çubuğu.
+class _KeyboardDoneBar extends StatelessWidget {
+  const _KeyboardDoneBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 44,
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.only(right: 8),
+      child: TextButton(
+        onPressed: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: Text(
+          I18n.t('Bitti', 'Done', 'Fertig', 'Listo', 'OK', 'OK'),
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.primary),
+        ),
       ),
     );
   }

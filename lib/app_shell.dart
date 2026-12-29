@@ -8,6 +8,7 @@ import 'cloud_badge.dart';
 import 'i18n.dart';
 import 'models.dart';
 import 'numfmt.dart';
+import 'pin_lock.dart';
 import 'state.dart';
 import 'sync_service.dart';
 import 'watch_page.dart';
@@ -104,6 +105,11 @@ class _AppShellState extends State<AppShell> {
             onPressed: _showPairingCode,
           ),
           const Padding(padding: EdgeInsets.only(right: 4), child: CloudBadge()),
+          IconButton(
+            icon: Icon(hasAppPin(widget.state.preferences) ? Icons.lock : Icons.lock_outline),
+            tooltip: I18n.t('Güvenlik şifresi', 'Security PIN', 'Sicherheits-PIN', 'PIN de seguridad', 'Code de sécurité', 'PIN de segurança'),
+            onPressed: () => showAppPinDialog(context, widget.state.preferences),
+          ),
           IconButton(
             icon: Icon(I18n.privacy ? Icons.visibility_off_outlined : Icons.visibility_outlined),
             tooltip: I18n.t('Gizlilik modu', 'Privacy mode', 'Privatmodus', 'Modo privado', 'Mode privé', 'Modo privado'),
@@ -227,9 +233,9 @@ class _BudgetTabState extends State<BudgetTab> {
       builder: (context) => AlertDialog(
         title: Text(I18n.t('Kategori düzenle', 'Edit category', 'Kategorie bearbeiten', 'Editar categoría', 'Modifier la catégorie', 'Editar categoria')),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: nameController, decoration: InputDecoration(labelText: I18n.t('Kategori', 'Category', 'Kategorie', 'Categoría', 'Catégorie', 'Categoria'))),
-          TextField(controller: allocationController, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: const [AmountInputFormatter()], decoration: InputDecoration(labelText: I18n.t('Oran (%)', 'Ratio (%)', 'Anteil (%)', 'Porcentaje (%)', 'Part (%)', 'Percentagem (%)'))),
-          TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: const [AmountInputFormatter()], decoration: InputDecoration(labelText: I18n.t('Tutar (${I18n.currency})', 'Amount (${I18n.currency})', 'Betrag (${I18n.currency})', 'Importe (${I18n.currency})', 'Montant (${I18n.currency})', 'Montante (${I18n.currency})'))),
+          TextField(controller: nameController, textInputAction: TextInputAction.done, decoration: InputDecoration(labelText: I18n.t('Kategori', 'Category', 'Kategorie', 'Categoría', 'Catégorie', 'Categoria'))),
+          TextField(controller: allocationController, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: const [AmountInputFormatter()], textInputAction: TextInputAction.done, decoration: InputDecoration(labelText: I18n.t('Oran (%)', 'Ratio (%)', 'Anteil (%)', 'Porcentaje (%)', 'Part (%)', 'Percentagem (%)'))),
+          TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: const [AmountInputFormatter()], textInputAction: TextInputAction.done, decoration: InputDecoration(labelText: I18n.t('Tutar (${I18n.currency})', 'Amount (${I18n.currency})', 'Betrag (${I18n.currency})', 'Importe (${I18n.currency})', 'Montant (${I18n.currency})', 'Montante (${I18n.currency})'))),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(I18n.t('Vazgeç', 'Cancel', 'Abbrechen', 'Cancelar', 'Annuler', 'Cancelar'))),
@@ -270,7 +276,7 @@ class _BudgetTabState extends State<BudgetTab> {
       Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(I18n.t('Aylık gelir', 'Monthly income', 'Monatliches Einkommen', 'Ingresos mensuales', 'Revenus mensuels', 'Rendimento mensal'), style: Theme.of(context).textTheme.titleMedium),
         Row(children: [
-          Expanded(child: TextField(controller: _incomeController, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: const [AmountInputFormatter()], obscureText: I18n.privacy, decoration: InputDecoration(labelText: I18n.currency))),
+          Expanded(child: TextField(controller: _incomeController, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: const [AmountInputFormatter()], obscureText: I18n.privacy, textInputAction: TextInputAction.done, decoration: InputDecoration(labelText: I18n.currency))),
           const SizedBox(width: 12),
           FilledButton(onPressed: _saveIncome, child: Text(I18n.t('Uygula', 'Apply', 'Anwenden', 'Aplicar', 'Appliquer', 'Aplicar'))),
         ]),
@@ -334,6 +340,7 @@ class _BudgetTabState extends State<BudgetTab> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: const [AmountInputFormatter()],
             obscureText: I18n.privacy,
+            textInputAction: TextInputAction.done,
             decoration: InputDecoration(labelText: I18n.t('Aktarım tutarı (${I18n.currency})', 'Transfer amount (${I18n.currency})', 'Überweisungsbetrag (${I18n.currency})', 'Importe de transferencia (${I18n.currency})', 'Montant du virement (${I18n.currency})', 'Montante da transferência (${I18n.currency})'), isDense: true),
             onChanged: (value) {
               final parsed = parseAmount(value);
@@ -485,9 +492,9 @@ class _WalletTabState extends State<WalletTab> {
       Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(I18n.t('Yeni harcama', 'New expense', 'Neue Ausgabe', 'Nuevo gasto', 'Nouvelle dépense', 'Nova despesa'), style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 12),
-        TextField(controller: _titleController, decoration: InputDecoration(labelText: I18n.t('Açıklama', 'Description', 'Beschreibung', 'Descripción', 'Description', 'Descrição'))),
+        TextField(controller: _titleController, textInputAction: TextInputAction.done, decoration: InputDecoration(labelText: I18n.t('Açıklama', 'Description', 'Beschreibung', 'Descripción', 'Description', 'Descrição'))),
         const SizedBox(height: 10),
-        TextField(controller: _amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: const [AmountInputFormatter()], decoration: InputDecoration(labelText: I18n.t('Tutar (${I18n.currency})', 'Amount (${I18n.currency})', 'Betrag (${I18n.currency})', 'Importe (${I18n.currency})', 'Montant (${I18n.currency})', 'Montante (${I18n.currency})'))),
+        TextField(controller: _amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: const [AmountInputFormatter()], textInputAction: TextInputAction.done, decoration: InputDecoration(labelText: I18n.t('Tutar (${I18n.currency})', 'Amount (${I18n.currency})', 'Betrag (${I18n.currency})', 'Importe (${I18n.currency})', 'Montant (${I18n.currency})', 'Montante (${I18n.currency})'))),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(initialValue: _category, decoration: InputDecoration(labelText: I18n.t('Kategori', 'Category', 'Kategorie', 'Categoría', 'Catégorie', 'Categoria')), items: state.spendableCategories.map((category) => DropdownMenuItem(value: category.name, child: Text(I18n.cat(category.name)))).toList(), onChanged: (value) => setState(() => _category = value)),
         const SizedBox(height: 12),

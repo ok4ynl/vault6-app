@@ -137,6 +137,7 @@ class _WatchPageState extends State<WatchPage> {
             keyboardType: TextInputType.number,
             maxLength: 6,
             autofocus: true,
+            textInputAction: TextInputAction.done,
             style: const TextStyle(fontSize: 12),
             decoration: InputDecoration(
               labelText: I18n.t('6 haneli eşleştirme kodu', '6-digit pairing code', '6-stelliger Kopplungscode', 'Código de emparejamiento de 6 dígitos', "Code d'appairage à 6 chiffres", 'Código de emparelhamento de 6 dígitos'),
@@ -373,6 +374,7 @@ class _WatchPageState extends State<WatchPage> {
               controller: _customAmountController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: const [AmountInputFormatter()],
+              textInputAction: TextInputAction.done,
               style: const TextStyle(color: Colors.white, fontSize: 12),
               decoration: InputDecoration(
                 isDense: true,
