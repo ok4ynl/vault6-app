@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "206138456523",
+    "project_id": "butce-app-d2983",
+    "storage_bucket": "butce-app-d2983.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:206138456523:android:6c1676d43a513abea5de4e",
+        "android_client_info": {
+          "package_name": "com.example.butce_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmr6fiB7AlF4o5-2MTQ0wTdh2MAk6g5Oo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

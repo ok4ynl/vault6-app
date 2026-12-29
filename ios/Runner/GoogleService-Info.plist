@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>API_KEY</key>
+	<string>AIzaSyDcQpVbH2MlsVwi0LYl9UaVxJdaNZjlUHE</string>
+	<key>GCM_SENDER_ID</key>
+	<string>206138456523</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.example.butceApp</string>
+	<key>PROJECT_ID</key>
+	<string>butce-app-d2983</string>
+	<key>STORAGE_BUCKET</key>
+	<string>butce-app-d2983.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:206138456523:ios:d9ecd9a7ed64e394a5de4e</string>
+</dict>
+</plist>
