@@ -112,7 +112,7 @@ class _BudgetAppState extends State<BudgetApp> with WidgetsBindingObserver {
       darkTheme: _buildTheme(Brightness.dark),
       themeMode: _themeMode,
       home: _locked
-          ? PinLockScreen(prefs: widget.state.preferences, onUnlocked: () => setState(() => _locked = false))
+          ? PinLockScreen(state: widget.state, onUnlocked: () => setState(() => _locked = false))
           : _buildHome(),
     );
   }

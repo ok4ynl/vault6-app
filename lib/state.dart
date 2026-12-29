@@ -118,6 +118,21 @@ class AppState {
     _notifyLocalChange();
   }
 
+  /// Tüm yerel bütçe verilerini (gelir, kategoriler, harcamalar, transferler)
+  /// hem bellekten hem SharedPreferences'tan temizler; varsayılan kategorilere döner.
+  Future<void> wipeAll() async {
+    _income = 0;
+    _categories = [];
+    _expenses = [];
+    _transferAmounts = {};
+    _transferredCategories = {};
+    for (final key in ['income', 'categories', 'expenses', 'transfers']) {
+      await preferences.remove(key);
+    }
+    _categories = _loadCategories();
+    _notifyLocalChange();
+  }
+
   double transferAmountFor(String name, double fallback) => _transferAmounts[name] ?? fallback;
 
   bool isTransferred(String name) => _transferredCategories.contains(name);
