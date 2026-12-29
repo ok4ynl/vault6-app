@@ -241,11 +241,13 @@ class _BudgetTabState extends State<BudgetTab> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(I18n.t('Kategori düzenle', 'Edit category', 'Kategorie bearbeiten', 'Editar categoría', 'Modifier la catégorie', 'Editar categoria')),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: nameController, textInputAction: TextInputAction.done, decoration: InputDecoration(labelText: I18n.t('Kategori', 'Category', 'Kategorie', 'Categoría', 'Catégorie', 'Categoria'))),
+          const SizedBox(height: 16),
           TextField(controller: allocationController, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: const [AmountInputFormatter()], textInputAction: TextInputAction.done, decoration: InputDecoration(labelText: I18n.t('Oran (%)', 'Ratio (%)', 'Anteil (%)', 'Porcentaje (%)', 'Part (%)', 'Percentagem (%)'))),
+          const SizedBox(height: 16),
           TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: const [AmountInputFormatter()], textInputAction: TextInputAction.done, decoration: InputDecoration(labelText: I18n.t('Tutar (${I18n.currency})', 'Amount (${I18n.currency})', 'Betrag (${I18n.currency})', 'Importe (${I18n.currency})', 'Montant (${I18n.currency})', 'Montante (${I18n.currency})'))),
-        ]),
+        ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(I18n.t('Vazgeç', 'Cancel', 'Abbrechen', 'Cancelar', 'Annuler', 'Cancelar'))),
           FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(I18n.t('Kaydet', 'Save', 'Speichern', 'Guardar', 'Enregistrer', 'Guardar'))),
@@ -253,10 +255,10 @@ class _BudgetTabState extends State<BudgetTab> {
       ),
     );
     if (result != true) return;
-    final allocation = parseAmount(allocationController.text) ?? category.allocation;
-    final amount = parseAmount(amountController.text) ?? category.amount;
-    await widget.state.updateCategory(index, nameController.text.trim(), allocation, category.color);
-    await widget.state.setCategoryAmount(index, amount);
+    final allocation = parseAmount(allocationController.text);
+    final amount = parseAmount(amountController.text);
+    final amountChanged = amount != null && (amount - category.amount).abs() > 0.005;
+    await widget.state.updateCategoryDetails(index, nameController.text.trim(), allocation, amountChanged ? amount : null, category.color);
     widget.onChanged();
   }
 

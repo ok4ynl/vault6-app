@@ -35,6 +35,13 @@ class AppState {
 
   Future<void> setIncome(double value) async {
     _income = value;
+    // Gelir değişince eski sabit tutar kilitlerini kaldır, oran hesaplamasına dön.
+    for (var i = 0; i < _categories.length; i++) {
+      final category = _categories[i];
+      if (category.customAmount) {
+        _categories[i] = category.withAmount(category.amount);
+      }
+    }
     _recalculateCategories();
     await preferences.setDouble('income', value);
     await _saveCategories();
@@ -48,8 +55,24 @@ class AppState {
     _notifyLocalChange();
   }
 
-  Future<void> setCategoryAmount(int index, double amount) async {
-    _categories[index] = _categories[index].withAmount(amount, custom: true);
+  /// Kategori adı/oranını günceller. [amount] verilirse (ve gelir tanımlıysa)
+  /// tutar, gelire göre yüzde oranına çevrilir; sabit tutar kilidi uygulanmaz.
+  Future<void> updateCategoryDetails(int index, String name, double? allocation, double? amount, int color) async {
+    final category = _categories[index];
+    var resolvedAllocation = allocation ?? category.allocation;
+    if (amount != null && _income > 0) {
+      resolvedAllocation = (amount / _income) * 100;
+    }
+    _categories[index] = BudgetCategory(
+      name: name,
+      allocation: resolvedAllocation,
+      color: color,
+      amount: category.amount,
+      customAmount: false,
+      locked: category.locked,
+      icon: category.icon,
+    );
+    _recalculateCategories();
     await _saveCategories();
     _notifyLocalChange();
   }
@@ -78,20 +101,16 @@ class AppState {
     await preferences.setDouble('income', 0);
     for (var i = 0; i < _categories.length; i++) {
       final category = _categories[i];
-      if (category.isLocked) {
-        // Birikmiş bakiyeyi koru: özel tutar olarak işaretle ki yeniden hesaplanmasın.
-        _categories[i] = category.withAmount(category.amount, custom: true);
-      } else {
-        _categories[i] = BudgetCategory(
-          name: category.name,
-          allocation: category.allocation,
-          color: category.color,
-          amount: 0,
-          customAmount: false,
-          locked: category.locked,
-          icon: category.icon,
-        );
-      }
+      // Tüm sabit tutar kilitlerini kaldır; her kategori oran hesabına dönsün.
+      _categories[i] = BudgetCategory(
+        name: category.name,
+        allocation: category.allocation,
+        color: category.color,
+        amount: 0,
+        customAmount: false,
+        locked: category.locked,
+        icon: category.icon,
+      );
     }
     _recalculateCategories();
     await _saveCategories();
