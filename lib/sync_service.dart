@@ -29,6 +29,16 @@ class FirestoreSync {
 
   static const _collection = 'users';
 
+  /// iOS için açık Firebase yapılandırması: Sideloadly vb. araçlarla
+  /// Bundle ID değişse bile Firebase'in doğru projeye bağlanmasını sağlar.
+  static const _iosFirebaseOptions = FirebaseOptions(
+    apiKey: 'AIzaSyDcQpVbH2MlsVwi0LYl9UaVxJdaNZjlUHE',
+    appId: '1:206138456523:ios:d9ecd9a7ed64e394a5de4e',
+    messagingSenderId: '206138456523',
+    projectId: 'butce-app-d2983',
+    storageBucket: 'butce-app-d2983.firebasestorage.app',
+  );
+
   final _changesController = StreamController<void>.broadcast();
   final _statusController = StreamController<CloudStatusUpdate>.broadcast();
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _subscription;
@@ -102,7 +112,11 @@ class FirestoreSync {
     _connecting = true;
     _emitStatus(CloudStatus.connecting);
     try {
-      await Firebase.initializeApp();
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        await Firebase.initializeApp(options: _iosFirebaseOptions);
+      } else {
+        await Firebase.initializeApp();
+      }
     } catch (e) {
       // Zaman aşımı veya yapılandırma hatası: uygulama etkilenmez,
       // bir sonraki yerel değişiklikte tekrar denenir.
