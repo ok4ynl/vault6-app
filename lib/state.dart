@@ -200,21 +200,23 @@ class AppState {
     if (_categories.isEmpty) return;
     final totalAllocation = _categories.fold(0.0, (sum, category) => sum + category.allocation);
     if (totalAllocation <= 0) return;
-    // Kuruş kuruşuna dağıtım: toplam kuruş bazında hesaplanır,
-    // son hesaplanan fon kalan kuruşu alır — toplam her zaman gelire eşit olur.
+    // Kuruş kuruşuna dağıtım: toplam kuruş bazında hesaplanır.
+    // Yuvarlama farkı (±1 kuruş) en büyük paya sahip fon'a (Zorunlu) eklenir;
+    // toplam her zaman girilen gelire 1 kuruş bile sapmadan eşit olur.
     final totalCents = (_income * 100).round();
-    var lastIndex = -1;
-    for (var i = _categories.length - 1; i >= 0; i--) {
-      if (!_categories[i].customAmount) {
-        lastIndex = i;
-        break;
+    var remainderIndex = -1;
+    for (var i = 0; i < _categories.length; i++) {
+      final category = _categories[i];
+      if (category.customAmount) continue;
+      if (remainderIndex < 0 || category.allocation > _categories[remainderIndex].allocation) {
+        remainderIndex = i;
       }
     }
     var assignedCents = 0;
     for (var i = 0; i < _categories.length; i++) {
       final category = _categories[i];
       if (category.customAmount) continue;
-      final cents = i == lastIndex
+      final cents = i == remainderIndex
           ? totalCents - assignedCents
           : (totalCents * category.allocation / totalAllocation).round();
       assignedCents += cents;

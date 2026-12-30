@@ -57,41 +57,26 @@ function Draw-Backdrop($g) {
   $g.FillPath($vigBrush, $vigPath)
   $vigBrush.Dispose()
 
-  # 4) 3D buton bevel — dış koyu hat + iç açık hat
-  $bevelOuter = New-RoundedRect 8 8 1008 1008 185
-  $bevelPen = New-Object System.Drawing.Pen((Color 190 0 0 0), 9)
-  $g.DrawPath($bevelPen, $bevelOuter)
-  $bevelPen.Dispose()
-  $bevelInner = New-RoundedRect 20 20 984 984 176
-  $bevelPen2 = New-Object System.Drawing.Pen((Color 70 255 255 255), 2)
-  $g.DrawPath($bevelPen2, $bevelInner)
-  $bevelPen2.Dispose()
-  $bevelOuter.Dispose(); $bevelInner.Dispose()
+  # 4) Spotify tarzı 360° cam buton kenar çizgisi:
+  #    sol/üst parlak yarı saydam beyaz -> sağ/alt ince gümüş-beyaz geçiş.
+  $glassPath = New-RoundedRect 5 5 1014 1014 225
 
-  # 5) Sol üst köşe: sol kenar ortasından üst kenar ortasına gümüş-beyaz yay
-  $arcRect = New-Object System.Drawing.Rectangle(28, 28, 968, 968)
-  $arcGlowPen = New-Object System.Drawing.Pen((Color 70 255 255 255), 20)
-  $arcGlowPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
-  $arcGlowPen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-  $g.DrawArc($arcGlowPen, $arcRect, 180, 90)
-  $arcGlowPen.Dispose()
-  $arcPen = New-Object System.Drawing.Pen((Color 235 244 255 255), 10)
-  $arcPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
-  $arcPen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-  $g.DrawArc($arcPen, $arcRect, 180, 90)
-  $arcPen.Dispose()
+  $glassGlow = New-Object System.Drawing.Drawing2D.PathGradientBrush($glassPath)
+  $glassGlow.CenterPoint = New-Object System.Drawing.PointF(140, 140)
+  $glassGlow.CenterColor = (Color 90 255 255 255)
+  $glassGlow.SurroundColors = @((Color 30 205 215 230))
+  $glassPenWide = New-Object System.Drawing.Pen($glassGlow, 14)
+  $g.DrawPath($glassPenWide, $glassPath)
+  $glassPenWide.Dispose()
 
-  # 6) Sağ alt köşe: sağ kenar ortasından alt kenar ortasına gümüş-beyaz yay
-  $arcGlowPen2 = New-Object System.Drawing.Pen((Color 70 255 255 255), 20)
-  $arcGlowPen2.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
-  $arcGlowPen2.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-  $g.DrawArc($arcGlowPen2, $arcRect, 0, 90)
-  $arcGlowPen2.Dispose()
-  $arcPen2 = New-Object System.Drawing.Pen((Color 235 244 255 255), 10)
-  $arcPen2.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
-  $arcPen2.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-  $g.DrawArc($arcPen2, $arcRect, 0, 90)
-  $arcPen2.Dispose()
+  $glassCore = New-Object System.Drawing.Drawing2D.PathGradientBrush($glassPath)
+  $glassCore.CenterPoint = New-Object System.Drawing.PointF(150, 150)
+  $glassCore.CenterColor = (Color 175 255 255 255)
+  $glassCore.SurroundColors = @((Color 85 230 238 250))
+  $glassPenCore = New-Object System.Drawing.Pen($glassCore, 5)
+  $g.DrawPath($glassPenCore, $glassPath)
+  $glassPenCore.Dispose()
+  $glassGlow.Dispose(); $glassCore.Dispose(); $glassPath.Dispose()
 }
 
 # Zümrüt kasa + altın '6' grubunu tasarım koordinatlarında çizer.
