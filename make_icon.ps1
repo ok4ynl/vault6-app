@@ -9,7 +9,7 @@ $srcWidth = $src.Width
 $srcHeight = $src.Height
 
 # Merkezden ~%11 yakınlaştır: dıştaki koyu boşluğu kırp, köşe çerçevesi tam otursun
-$cropRatio = 0.885
+$cropRatio = 0.78
 $cropW = [int]($srcWidth * $cropRatio)
 $cropH = [int]($srcHeight * $cropRatio)
 $offX = [int](($srcWidth - $cropW) / 2)
