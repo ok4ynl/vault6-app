@@ -33,7 +33,7 @@ class BudgetApp extends StatefulWidget {
 }
 
 class _BudgetAppState extends State<BudgetApp> with WidgetsBindingObserver {
-  ThemeMode _themeMode = ThemeMode.light;
+  ThemeMode _themeMode = ThemeMode.system;
   bool _locked = false;
 
   @override
@@ -41,6 +41,12 @@ class _BudgetAppState extends State<BudgetApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _locked = hasAppPin(widget.state.preferences);
+    final savedTheme = widget.state.preferences.getString('theme');
+    if (savedTheme == 'light') {
+      _themeMode = ThemeMode.light;
+    } else if (savedTheme == 'dark') {
+      _themeMode = ThemeMode.dark;
+    }
   }
 
   @override
@@ -58,7 +64,16 @@ class _BudgetAppState extends State<BudgetApp> with WidgetsBindingObserver {
   }
 
   void _toggleTheme() {
-    setState(() => _themeMode = _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark);
+    setState(() {
+      _themeMode = _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+      widget.state.preferences.setString('theme', _themeMode == ThemeMode.dark ? 'dark' : 'light');
+    });
+  }
+
+  bool _isDark(BuildContext context) {
+    if (_themeMode == ThemeMode.dark) return true;
+    if (_themeMode == ThemeMode.light) return false;
+    return MediaQuery.platformBrightnessOf(context) == Brightness.dark;
   }
 
   ThemeData _buildTheme(Brightness brightness) {
@@ -93,7 +108,7 @@ class _BudgetAppState extends State<BudgetApp> with WidgetsBindingObserver {
             Expanded(
               child: StreamBuilder<void>(
                 stream: FirestoreSync.instance.changes,
-                builder: (context, _) => _Root(state: widget.state, isDark: _themeMode == ThemeMode.dark, onToggleTheme: _toggleTheme),
+                builder: (context, _) => _Root(state: widget.state, isDark: _isDark(context), onToggleTheme: _toggleTheme),
               ),
             ),
             if (keyboardOpen) const _KeyboardDoneBar(),

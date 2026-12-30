@@ -211,12 +211,12 @@ class _BudgetTabState extends State<BudgetTab> {
       builder: (dialogContext) => AlertDialog(
         title: Text(I18n.t('Yeni ay başlat', 'Start new month', 'Neuen Monat starten', 'Iniciar nuevo mes', 'Commencer un nouveau mois', 'Iniciar novo mês')),
         content: Text(I18n.t(
-          'Bu işlem son işlemleri ve harcanabilir 5 fonun bakiyesini sıfırlar. Özgürlük fonundaki birikmiş tutar korunur.',
-          'This clears all transactions and resets the 5 spendable funds. The accumulated amount in the Freedom fund is preserved.',
-          'Dadurch werden alle Transaktionen gelöscht und die 5 verfügbareren Fonds zurückgesetzt. Der angesparte Betrag im Freiheitsfonds bleibt erhalten.',
-          'Esto borra todas las transacciones y restablece los 5 fondos disponibles. El importe acumulado del fondo Libertad se conserva.',
-          'Cela efface toutes les transactions et réinitialise les 5 fonds dépensables. Le montant accumulé du fonds Liberté est conservé.',
-          'Isto limpa todas as transações e repõe os 5 fundos disponíveis. O montante acumulado do fundo Liberdade é mantido.',
+          'Bu işlem son işlemleri, banka aktarım işaretlerini ve tüm fon bakiyelerini sıfırlar; tanımlı gelir de kaldırılır.',
+          'This clears all transactions, bank transfer checks and all fund balances; the defined income is also removed.',
+          'Dadurch werden alle Transaktionen, Banküberweisungs-Markierungen und Fondssalden zurückgesetzt; das definierte Einkommen wird ebenfalls entfernt.',
+          'Esto borra todas las transacciones, las marcas de transferencia bancaria y los saldos de todos los fondos; también se elimina el ingreso definido.',
+          'Cela efface toutes les transactions, les coches de virement bancaire et les soldes de tous les fonds ; le revenu défini est également supprimé.',
+          'Isto limpa todas as transações, as marcações de transferência bancária e os saldos de todos os fundos; o rendimento definido também é removido.',
         )),
         actions: [
           TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(I18n.t('Vazgeç', 'Cancel', 'Abbrechen', 'Cancelar', 'Annuler', 'Cancelar'))),
@@ -229,6 +229,9 @@ class _BudgetTabState extends State<BudgetTab> {
     setState(() {
       _income = 0;
       _incomeController.clear();
+      for (final controller in _transferControllers.values) {
+        controller.clear();
+      }
     });
     widget.onChanged();
   }
