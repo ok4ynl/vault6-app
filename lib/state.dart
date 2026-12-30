@@ -205,10 +205,9 @@ class AppState {
     if (_categories.isEmpty) return;
     final totalAllocation = _categories.fold(0.0, (sum, category) => sum + category.allocation);
     if (totalAllocation <= 0) return;
-    // Kuruş kuruşuna dağıtım: toplam kuruş bazında hesaplanır.
-    // Yuvarlama farkı (±1 kuruş) en büyük paya sahip fon'a (Zorunlu) eklenir;
-    // tüm fonlar her zaman yeniden hesaplanır (sabit tutar kilidi yok),
-    // toplam her zaman girilen gelire 1 kuruş bile sapmadan eşit olur.
+    // Kuruş kuruşuna dağıtım: her fon kendi yüzdesiyle hesaplanır
+    // (toplam kesinlikle %100). ±1 kuruşluk yuvarlama farkı yalnızca
+    // en büyük paya sahip fon'da (Zorunlu %56) dengelenir — ara havuz yok.
     final totalCents = (_income * 100).round();
     var remainderIndex = -1;
     for (var i = 0; i < _categories.length; i++) {
@@ -216,14 +215,17 @@ class AppState {
         remainderIndex = i;
       }
     }
+    final centsList = List<int>.filled(_categories.length, 0);
     var assignedCents = 0;
     for (var i = 0; i < _categories.length; i++) {
-      final category = _categories[i];
-      final cents = i == remainderIndex
-          ? totalCents - assignedCents
-          : (totalCents * category.allocation / totalAllocation).round();
+      if (i == remainderIndex) continue;
+      final cents = (totalCents * _categories[i].allocation / totalAllocation).round();
+      centsList[i] = cents;
       assignedCents += cents;
-      _categories[i] = category.withAmount(cents / 100);
+    }
+    centsList[remainderIndex] = totalCents - assignedCents;
+    for (var i = 0; i < _categories.length; i++) {
+      _categories[i] = _categories[i].withAmount(centsList[i] / 100);
     }
   }
 
