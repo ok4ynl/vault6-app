@@ -63,6 +63,8 @@ class AppState {
     if (amount != null && _income > 0) {
       resolvedAllocation = (amount / _income) * 100;
     }
+    // Kanonik fonlar sabit oranda kalır (%10/%10/%56/%8/%8/%8).
+    resolvedAllocation = kCategoryAllocations[name] ?? resolvedAllocation;
     _categories[index] = BudgetCategory(
       name: name,
       allocation: resolvedAllocation,
@@ -98,6 +100,8 @@ class AppState {
   Future<void> startNewMonth() async {
     _expenses.clear();
     _income = 0;
+    _transferAmounts.clear();
+    _transferredCategories.clear();
     await preferences.setDouble('income', 0);
     for (var i = 0; i < _categories.length; i++) {
       final category = _categories[i];
@@ -115,6 +119,7 @@ class AppState {
     _recalculateCategories();
     await _saveCategories();
     await _saveExpenses();
+    await _saveTransfers();
     _notifyLocalChange();
   }
 
@@ -202,20 +207,18 @@ class AppState {
     if (totalAllocation <= 0) return;
     // Kuruş kuruşuna dağıtım: toplam kuruş bazında hesaplanır.
     // Yuvarlama farkı (±1 kuruş) en büyük paya sahip fon'a (Zorunlu) eklenir;
+    // tüm fonlar her zaman yeniden hesaplanır (sabit tutar kilidi yok),
     // toplam her zaman girilen gelire 1 kuruş bile sapmadan eşit olur.
     final totalCents = (_income * 100).round();
     var remainderIndex = -1;
     for (var i = 0; i < _categories.length; i++) {
-      final category = _categories[i];
-      if (category.customAmount) continue;
-      if (remainderIndex < 0 || category.allocation > _categories[remainderIndex].allocation) {
+      if (remainderIndex < 0 || _categories[i].allocation > _categories[remainderIndex].allocation) {
         remainderIndex = i;
       }
     }
     var assignedCents = 0;
     for (var i = 0; i < _categories.length; i++) {
       final category = _categories[i];
-      if (category.customAmount) continue;
       final cents = i == remainderIndex
           ? totalCents - assignedCents
           : (totalCents * category.allocation / totalAllocation).round();

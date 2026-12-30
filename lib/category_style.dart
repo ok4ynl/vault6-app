@@ -20,6 +20,16 @@ const Map<String, int> kCategoryColors = {
   'Acil Durum': 0xFF14B8A6,
 };
 
+/// Kanonik fon oranları — toplamı kesinlikle %100.
+const Map<String, double> kCategoryAllocations = {
+  'Özgürlük': 10,
+  'Keyif': 10,
+  'Zorunlu': 56,
+  'Gelişim': 8,
+  'Hediye': 8,
+  'Acil Durum': 8,
+};
+
 IconData categoryIconData(String iconKey) => switch (iconKey) {
       'lock' => Icons.lock_outline,
       'star' => Icons.star_outline,
@@ -35,13 +45,14 @@ IconData categoryIcon(BudgetCategory category) => categoryIconData(category.effe
 BudgetCategory applyCanonicalStyle(BudgetCategory category) {
   final color = kCategoryColors[category.name];
   final iconKey = kCategoryIconKeys[category.name];
-  if (color == null && iconKey == null) return category;
+  final allocation = kCategoryAllocations[category.name];
+  if (color == null && iconKey == null && allocation == null) return category;
   return BudgetCategory(
     name: category.name,
-    allocation: category.allocation,
+    allocation: allocation ?? category.allocation,
     color: color ?? category.color,
     amount: category.amount,
-    customAmount: category.customAmount,
+    customAmount: false,
     locked: category.locked,
     icon: iconKey ?? category.icon,
   );
