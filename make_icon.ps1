@@ -68,33 +68,30 @@ function Draw-Backdrop($g) {
   $bevelPen2.Dispose()
   $bevelOuter.Dispose(); $bevelInner.Dispose()
 
-  # 5) Sol üst buz beyazı cam parlaması (rim light)
-  $rimPath = New-RoundedRect 26 26 972 972 172
-  $rimTL = New-Object System.Drawing.Drawing2D.PathGradientBrush($rimPath)
-  $rimTL.CenterPoint = New-Object System.Drawing.PointF(80, 80)
-  $rimTL.CenterColor = (Color 175 235 244 255)
-  $rimTL.SurroundColors = @((Color 0 235 244 255))
-  $rimPen = New-Object System.Drawing.Pen($rimTL, 13)
-  $g.DrawPath($rimPen, $rimPath)
-  $rimPen.Dispose(); $rimTL.Dispose()
+  # 5) Sol üst köşe: sol kenar ortasından üst kenar ortasına gümüş-beyaz yay
+  $arcRect = New-Object System.Drawing.Rectangle(28, 28, 968, 968)
+  $arcGlowPen = New-Object System.Drawing.Pen((Color 70 255 255 255), 20)
+  $arcGlowPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+  $arcGlowPen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+  $g.DrawArc($arcGlowPen, $arcRect, 180, 90)
+  $arcGlowPen.Dispose()
+  $arcPen = New-Object System.Drawing.Pen((Color 235 244 255 255), 10)
+  $arcPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+  $arcPen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+  $g.DrawArc($arcPen, $arcRect, 180, 90)
+  $arcPen.Dispose()
 
-  # 6) Sağ alt zümrüt + altın derinlik çizgisi (rim glow)
-  $rimBR1 = New-Object System.Drawing.Drawing2D.PathGradientBrush($rimPath)
-  $rimBR1.CenterPoint = New-Object System.Drawing.PointF(940, 940)
-  $rimBR1.CenterColor = (Color 120 52 211 153)
-  $rimBR1.SurroundColors = @((Color 0 52 211 153))
-  $rimPen2 = New-Object System.Drawing.Pen($rimBR1, 15)
-  $g.DrawPath($rimPen2, $rimPath)
-  $rimPen2.Dispose(); $rimBR1.Dispose()
-
-  $rimBR2 = New-Object System.Drawing.Drawing2D.PathGradientBrush($rimPath)
-  $rimBR2.CenterPoint = New-Object System.Drawing.PointF(950, 950)
-  $rimBR2.CenterColor = (Color 170 251 191 36)
-  $rimBR2.SurroundColors = @((Color 0 251 191 36))
-  $rimPen3 = New-Object System.Drawing.Pen($rimBR2, 6)
-  $g.DrawPath($rimPen3, $rimPath)
-  $rimPen3.Dispose(); $rimBR2.Dispose()
-  $rimPath.Dispose()
+  # 6) Sağ alt köşe: sağ kenar ortasından alt kenar ortasına gümüş-beyaz yay
+  $arcGlowPen2 = New-Object System.Drawing.Pen((Color 70 255 255 255), 20)
+  $arcGlowPen2.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+  $arcGlowPen2.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+  $g.DrawArc($arcGlowPen2, $arcRect, 0, 90)
+  $arcGlowPen2.Dispose()
+  $arcPen2 = New-Object System.Drawing.Pen((Color 235 244 255 255), 10)
+  $arcPen2.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+  $arcPen2.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+  $g.DrawArc($arcPen2, $arcRect, 0, 90)
+  $arcPen2.Dispose()
 }
 
 # Zümrüt kasa + altın '6' grubunu tasarım koordinatlarında çizer.
@@ -168,7 +165,7 @@ function New-Canvas([string]$path) {
 $canvas = New-Canvas 'app_icon.png'
 $bmp = $canvas[0]; $g = $canvas[1]
 Draw-Backdrop $g
-Draw-Vault $g 0 0 1.0
+Draw-Vault $g -358 -418 1.7
 $g.Dispose()
 $bmp.Save('assets/icon/app_icon.png', [System.Drawing.Imaging.ImageFormat]::Png)
 $bmp.Dispose()
@@ -184,9 +181,10 @@ $bmp2.Dispose()
 # ---------- Adaptive foreground (şeffaf, güvenli alan) ----------
 $canvas3 = New-Canvas 'app_icon_fg.png'
 $bmp3 = $canvas3[0]; $g3 = $canvas3[1]
-$scale = 0.62
-$offset = ($size - $size * $scale) / 2
-Draw-Vault $g3 $offset $offset $scale
+$scale = 1.45
+$offsetX = 512 - 512 * $scale
+$offsetY = 512 - 547 * $scale
+Draw-Vault $g3 $offsetX $offsetY $scale
 $g3.Dispose()
 $bmp3.Save('assets/icon/app_icon_fg.png', [System.Drawing.Imaging.ImageFormat]::Png)
 $bmp3.Dispose()

@@ -200,11 +200,25 @@ class AppState {
     if (_categories.isEmpty) return;
     final totalAllocation = _categories.fold(0.0, (sum, category) => sum + category.allocation);
     if (totalAllocation <= 0) return;
+    // Kuruş kuruşuna dağıtım: toplam kuruş bazında hesaplanır,
+    // son hesaplanan fon kalan kuruşu alır — toplam her zaman gelire eşit olur.
+    final totalCents = (_income * 100).round();
+    var lastIndex = -1;
+    for (var i = _categories.length - 1; i >= 0; i--) {
+      if (!_categories[i].customAmount) {
+        lastIndex = i;
+        break;
+      }
+    }
+    var assignedCents = 0;
     for (var i = 0; i < _categories.length; i++) {
       final category = _categories[i];
-      if (!category.customAmount) {
-        _categories[i] = category.withAmount(((income * category.allocation / totalAllocation) * 100).round() / 100);
-      }
+      if (category.customAmount) continue;
+      final cents = i == lastIndex
+          ? totalCents - assignedCents
+          : (totalCents * category.allocation / totalAllocation).round();
+      assignedCents += cents;
+      _categories[i] = category.withAmount(cents / 100);
     }
   }
 

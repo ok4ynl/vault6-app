@@ -298,7 +298,7 @@ class _BudgetTabState extends State<BudgetTab> {
         ]),
       ]))),
       const SizedBox(height: 12),
-      _SummaryCard(title: I18n.t('Toplam bütçe', 'Total budget', 'Gesamtbudget', 'Presupuesto total', 'Budget total', 'Orçamento total'), amount: state.totalBudget, icon: Icons.account_balance_outlined),
+      _SummaryCard(title: I18n.t('Toplam bütçe', 'Total budget', 'Gesamtbudget', 'Presupuesto total', 'Budget total', 'Orçamento total'), amount: state.income, icon: Icons.account_balance_outlined),
       _SummaryCard(title: I18n.t('Harcanan', 'Spent', 'Ausgegeben', 'Gastado', 'Dépensé', 'Gasto'), amount: state.spent, icon: Icons.shopping_cart_outlined),
       _SummaryCard(title: I18n.t('Kalan', 'Remaining', 'Verbleibend', 'Restante', 'Restant', 'Restante'), amount: state.remaining, icon: Icons.savings_outlined, emphasize: true),
       const SizedBox(height: 8),
@@ -398,10 +398,18 @@ class _DonutChart extends StatelessWidget {
       width: double.infinity,
       child: Stack(alignment: Alignment.center, children: [
         CustomPaint(size: Size.infinite, painter: _DonutPainter(categories)),
-        Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(I18n.t('Toplam Bütçe', 'Total Budget', 'Gesamtbudget', 'Presupuesto total', 'Budget total', 'Orçamento total'), style: Theme.of(context).textTheme.labelSmall),
-          Text(I18n.amt(total, total.truncateToDouble() == total ? 0 : 2), style: moneyText(fontSize: 20)),
-        ]),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 110),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(I18n.t('Toplam Bütçe', 'Total Budget', 'Gesamtbudget', 'Presupuesto total', 'Budget total', 'Orçamento total'), style: Theme.of(context).textTheme.labelSmall),
+                Text(I18n.amt(total, total.truncateToDouble() == total ? 0 : 2), style: moneyText(fontSize: 20)),
+              ]),
+            ),
+          ),
+        ),
       ]),
     );
   }
